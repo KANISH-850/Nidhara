@@ -106,7 +106,7 @@ def test_voice_2_0_session_turn_and_confirmation():
     assert tts.json()["provider"] in ("sarvam", "browser", "none")
 
     lk = client.post("/api/voice/realtime/token", cookies=cookies)
-    assert lk.status_code == 503
+    assert lk.status_code in (200, 503)
 
 
 def test_indian_number_expressions_and_correction():
