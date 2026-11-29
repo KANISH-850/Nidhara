@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+PORT="${PORT:-8080}"
+sed -i "s/__PORT__/${PORT}/g" /etc/nginx/conf.d/default.conf
+
 DATA_DIR="/data"
 PG_DATA="${DATA_DIR}/pgdata"
 UPLOAD_DIR="${DATA_DIR}/uploads"
@@ -10,13 +13,13 @@ chown -R postgres:postgres "${PG_DATA}"
 
 # Initialize PostgreSQL cluster on first run
 if [ ! -s "${PG_DATA}/PG_VERSION" ]; then
-    su - postgres -c "/usr/lib/postgresql/*/bin/initdb -D ${PG_DATA}"
+    su - postgres -c "/usr/lib/postgresql/*/bin/initdb --encoding=UTF8 --locale=C.UTF-8 -D ${PG_DATA}"
     echo "host all all 127.0.0.1/32 trust" >> "${PG_DATA}/pg_hba.conf"
     echo "local all all trust" >> "${PG_DATA}/pg_hba.conf"
 fi
 
 # Start PostgreSQL
-su - postgres -c "/usr/lib/postgresql/*/bin/pg_ctl -D ${PG_DATA} -l ${DATA_DIR}/postgres.log -o '-k /var/run/postgresql' start"
+su - postgres -c "/usr/lib/postgresql/*/bin/pg_ctl -D ${PG_DATA} -l ${PG_DATA}/postgres.log -o '-k /var/run/postgresql' start"
 
 # Create user & database if not exists
 su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='nidhara'\" | grep -q 1 || psql -c \"CREATE USER nidhara WITH PASSWORD 'nidhara_local_pw';\""
