@@ -14,8 +14,10 @@ TAMIL_NUMBER_WORDS = {
     "ஆயிரம்": 1000,
     "இரண்டாயிரம்": 2000,
     "மூவாயிரம்": 3000,
+    "ஐந்தாயிரம்": 5000,
     "ஐயாயிரம்": 5000,
     "பத்தாயிரம்": 10000,
+    "ஒரு லட்சம்": 100000,
 }
 
 HINDI_NUMBER_WORDS = {
@@ -23,7 +25,17 @@ HINDI_NUMBER_WORDS = {
     "पांच सौ": 500,
     "हजार": 1000,
     "दो हजार": 2000,
+    "पाँच हजार": 5000,
     "पांच हजार": 5000,
+    "डेढ़ लाख": 150000,
+    "एक लाख": 100000,
+}
+
+ENGLISH_NUMBER_WORDS = {
+    "one lakh twenty thousand": 120000,
+    "half a lakh": 50000,
+    "one lakh": 100000,
+    "five thousand": 5000,
 }
 
 
@@ -65,8 +77,8 @@ def _extract_amounts_and_clauses(text: str) -> list[ProposedTransaction]:
                 amount = None
 
         if amount is None:
-            for word, val in {**TAMIL_NUMBER_WORDS, **HINDI_NUMBER_WORDS}.items():
-                if word in c:
+            for word, val in {**ENGLISH_NUMBER_WORDS, **TAMIL_NUMBER_WORDS, **HINDI_NUMBER_WORDS}.items():
+                if word in c.lower():
                     amount = float(val)
                     break
 

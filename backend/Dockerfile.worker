@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt requirements-worker.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-worker.txt
+
+COPY . .
+
+RUN useradd -m -u 1000 nidhara && chown -R nidhara:nidhara /app
+USER nidhara
+
+CMD ["python", "-m", "app.agents.realtime_worker", "start"]

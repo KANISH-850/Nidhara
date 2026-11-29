@@ -53,3 +53,71 @@ def test_demo_mode_and_income_floor_fixture():
     # Verify ordinary MSME user cannot access admin endpoints
     adm = client.get("/api/admin/stats", cookies=cookies)
     assert adm.status_code == 403
+
+
+def test_voice_2_0_session_turn_and_confirmation():
+    # Authenticate via demo mode
+    r = client.post("/api/demo/start")
+    assert r.status_code == 200
+    cookies = r.cookies
+
+    # 1. Capabilities
+    cap = client.get("/api/voice/capabilities")
+    assert cap.status_code == 200
+    assert "stt" in cap.json() and "tts" in cap.json()
+
+    # 2. Create session
+    s = client.post("/api/voice/sessions", json={"preferred_language": "en"}, cookies=cookies)
+    assert s.status_code == 200
+    sid = s.json()["id"]
+
+    # 3. Multi-transaction turn
+    turn = client.post(
+        "/api/voice/turn",
+        json={"session_id": sid, "transcript": "Today I sold goods worth 5000 rupees and spent 1500 rupees on stock", "language": "en"},
+        cookies=cookies,
+    )
+    assert turn.status_code == 200
+    tdata = turn.json()
+    assert tdata["state"] == "CONFIRMATION_REQUIRED"
+    assert len(tdata["pending_actions"]) == 2
+
+    # 4. Confirm first pending action & prevent duplicate confirmation
+    aid = tdata["pending_actions"][0]["id"]
+    c1 = client.post(f"/api/voice/actions/{aid}/confirm", json={}, cookies=cookies)
+    assert c1.status_code == 200
+    assert c1.json()["status"] == "confirmed"
+
+    c2 = client.post(f"/api/voice/actions/{aid}/confirm", json={}, cookies=cookies)
+    assert c2.status_code == 409
+
+    # 5. Voice-accessible EvidenceGraph explanation
+    ev_turn = client.post(
+        "/api/voice/turn",
+        json={"session_id": sid, "transcript": "Why does Nidhara show only 5000 rupees when I uploaded three records?", "language": "en"},
+        cookies=cookies,
+    )
+    assert ev_turn.status_code == 200
+    assert "deduplicates" in ev_turn.json()["reply_text"].lower()
+
+    # 6. Synthesize & LiveKit 503 check
+    tts = client.post("/api/voice/synthesize", json={"text": "Your income floor is 7000 rupees", "language": "en"}, cookies=cookies)
+    assert tts.status_code == 200
+    assert tts.json()["provider"] in ("sarvam", "browser", "none")
+
+    lk = client.post("/api/voice/realtime/token", cookies=cookies)
+    assert lk.status_code == 503
+
+
+def test_indian_number_expressions_and_correction():
+    assert parse_voice_utterance("Sold goods for half a lakh", "en").proposals[0].amount == 50000.0
+    assert parse_voice_utterance("ஒரு லட்சம் ரூபாய் விற்பனை", "ta").proposals[0].amount == 100000.0
+    assert parse_voice_utterance("डेढ़ लाख रुपये की बिक्री", "hi").proposals[0].amount == 150000.0
+
+    r = client.post("/api/demo/start")
+    cookies = r.cookies
+    sid = client.post("/api/voice/sessions", json={"preferred_language": "en"}, cookies=cookies).json()["id"]
+    t1 = client.post("/api/voice/turn", json={"session_id": sid, "transcript": "Today I earned 5000 rupees", "language": "en"}, cookies=cookies).json()
+    assert t1["pending_actions"][0]["payload"]["amount"] == 5000.0
+    t2 = client.post("/api/voice/turn", json={"session_id": sid, "transcript": "Actually make it 5500", "language": "en"}, cookies=cookies).json()
+    assert t2["pending_actions"][0]["payload"]["amount"] == 5500.0

@@ -24,7 +24,15 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:-nidhara_secret_pw}@db:5432/${POSTGRES_DB:-nidhara}
       UPLOAD_DIR: /data/uploads
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3-flash-preview}
+      STT_PROVIDER: ${STT_PROVIDER:-auto}
+      TTS_PROVIDER: ${TTS_PROVIDER:-auto}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      LIVEKIT_ENABLED: ${LIVEKIT_ENABLED:-false}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
     volumes:
       - nidhara_uploads:/data/uploads
     depends_on:
@@ -51,6 +59,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  voice-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    profiles: ["realtime"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:-nidhara_secret_pw}@db:5432/${POSTGRES_DB:-nidhara}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3-flash-preview}
+      LIVEKIT_ENABLED: ${LIVEKIT_ENABLED:-false}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

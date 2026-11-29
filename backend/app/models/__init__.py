@@ -12,6 +12,10 @@ from app.models.entities import (
     AgentRun,
     FinancialDossier,
     AuditLog,
+    VoiceSession,
+    ConversationMessage,
+    PendingAction,
+    ToolExecutionEvent,
 )
 
 __all__ = [
@@ -28,4 +32,8 @@ __all__ = [
     "AgentRun",
     "FinancialDossier",
     "AuditLog",
+    "VoiceSession",
+    "ConversationMessage",
+    "PendingAction",
+    "ToolExecutionEvent",
 ]

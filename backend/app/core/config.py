@@ -14,7 +14,21 @@ class Settings(BaseSettings):
     )
     upload_dir: str = os.getenv("UPLOAD_DIR", "/data/uploads")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
+    stt_provider: str = os.getenv("STT_PROVIDER", "auto")  # auto, sarvam, faster_whisper, huggingface, none
+    stt_model: str = os.getenv("STT_MODEL", "")
+    stt_language: str = os.getenv("STT_LANGUAGE", "auto")
+    whisper_model: str = os.getenv("WHISPER_MODEL", "small")
+    whisper_device: str = os.getenv("WHISPER_DEVICE", "cpu")
+    whisper_compute_type: str = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
+    sarvam_api_key: str = os.getenv("SARVAM_API_KEY", "")
+    hf_token: str = os.getenv("HF_TOKEN", "")
+    tts_provider: str = os.getenv("TTS_PROVIDER", "auto")  # auto, sarvam, browser, none
+    livekit_enabled: bool = os.getenv("LIVEKIT_ENABLED", "false").lower() == "true"
+    livekit_url: str = os.getenv("LIVEKIT_URL", "")
+    livekit_api_key: str = os.getenv("LIVEKIT_API_KEY", "")
+    livekit_api_secret: str = os.getenv("LIVEKIT_API_SECRET", "")
+    max_audio_size_bytes: int = 10 * 1024 * 1024  # 10 MB
     cors_origins: str = os.getenv(
         "CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173"
     )
