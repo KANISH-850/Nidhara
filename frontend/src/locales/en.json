@@ -73,5 +73,18 @@
   "running": "Running...",
   "evidence_link": "EvidenceGraph & Income Floor",
   "dossier_link": "Financial Dossier & Exports",
-  "admin_link": "Admin & Reviewer Portal"
+  "admin_link": "Admin & Reviewer Portal",
+  "header_subtitle": "MSME Evidence Engine",
+  "scheme_PM_MUDRA_name": "Pradhan Mantri MUDRA Yojana (PMMY)",
+  "scheme_PM_MUDRA_org": "MUDRA / Ministry of Finance, Govt. of India",
+  "scheme_PM_MUDRA_purpose": "Collateral-free institutional credit for non-corporate, non-farm small/micro enterprises.",
+  "scheme_PMEGP_name": "Prime Minister's Employment Generation Programme (PMEGP)",
+  "scheme_PMEGP_org": "KVIC / Ministry of MSME, Govt. of India",
+  "scheme_PMEGP_purpose": "Credit-linked subsidy programme for setting up new micro-enterprises in non-farm sector.",
+  "scheme_CGTMSE_name": "Credit Guarantee Fund Trust for Micro and Small Enterprises (CGTMSE)",
+  "scheme_CGTMSE_org": "SIDBI & Ministry of MSME",
+  "scheme_CGTMSE_purpose": "Credit guarantee cover to banks/NBFCs for collateral-free lending to MSEs.",
+  "scheme_JANSAMARTH_name": "JanSamarth National Portal for Credit-Linked Govt. Schemes",
+  "scheme_JANSAMARTH_org": "Ministry of Finance, Govt. of India",
+  "scheme_JANSAMARTH_purpose": "Single digital discovery and application portal linking MSMEs to government-sponsored credit schemes."
 }

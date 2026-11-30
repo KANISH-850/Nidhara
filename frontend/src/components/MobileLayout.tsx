@@ -35,7 +35,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({ title, children, hid
               <h1 className="text-sm font-bold text-[#0F2942] leading-tight">
                 {title || t('app_name')}
               </h1>
-              <p className="text-[10px] text-[#4A5D73] leading-tight">MSME Evidence Engine</p>
+              <p className="text-[10px] text-[#4A5D73] leading-tight">{t('header_subtitle')}</p>
             </div>
           </div>
 

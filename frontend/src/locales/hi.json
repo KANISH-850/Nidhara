@@ -73,5 +73,18 @@
   "running": "चल रहा है...",
   "evidence_link": "साक्ष्य ग्राफ़ और आय सीमा",
   "dossier_link": "वित्तीय डोजियर और निर्यात",
-  "admin_link": "प्रशासक और समीक्षक पोर्टल"
+  "admin_link": "प्रशासक और समीक्षक पोर्टल",
+  "header_subtitle": "MSME वित्तीय साक्ष्य इंजन",
+  "scheme_PM_MUDRA_name": "प्रधानमंत्री मुद्रा योजना (PMMY)",
+  "scheme_PM_MUDRA_org": "मुद्रा / वित्त मंत्रालय, भारत सरकार",
+  "scheme_PM_MUDRA_purpose": "गैर-कॉर्पोरेट, गैर-कृषि लघु/सूक्ष्म उद्यमों के लिए बिना गारंटी संस्थागत ऋण।",
+  "scheme_PMEGP_name": "प्रधानमंत्री रोजगार सृजन कार्यक्रम (PMEGP)",
+  "scheme_PMEGP_org": "KVIC / MSME मंत्रालय, भारत सरकार",
+  "scheme_PMEGP_purpose": "नए सूक्ष्म उद्यम स्थापित करने के लिए ऋण-लिंक्ड सब्सिडी कार्यक्रम।",
+  "scheme_CGTMSE_name": "सूक्ष्म और लघु उद्यम ऋण गारंटी निधि (CGTMSE)",
+  "scheme_CGTMSE_org": "SIDBI और MSME मंत्रालय",
+  "scheme_CGTMSE_purpose": "बिना गारंटी ऋण के लिए बैंकों/NBFC को ऋण गारंटी कवर।",
+  "scheme_JANSAMARTH_name": "जनसमर्थ राष्ट्रीय क्रेडिट-लिंक्ड सरकारी योजना पोर्टल",
+  "scheme_JANSAMARTH_org": "वित्त मंत्रालय, भारत सरकार",
+  "scheme_JANSAMARTH_purpose": "MSME को सरकारी ऋण योजनाओं से जोड़ने वाला एकल डिजिटल पोर्टल।"
 }

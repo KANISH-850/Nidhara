@@ -74,8 +74,8 @@ export const SchemesPage: React.FC = () => {
             <div key={s.id} className="bg-white rounded-3xl p-4 border border-[#E5E7EB] space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h4 className="text-xs font-extrabold text-[#0F2942]">{s.name}</h4>
-                  <p className="text-[11px] text-[#4A5D73]">{s.administering_org}</p>
+                  <h4 className="text-xs font-extrabold text-[#0F2942]">{s.code ? t(`scheme_${s.code}_name`, s.name) : s.name}</h4>
+                  <p className="text-[11px] text-[#4A5D73]">{s.code ? t(`scheme_${s.code}_org`, s.administering_org) : s.administering_org}</p>
                 </div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
@@ -87,7 +87,7 @@ export const SchemesPage: React.FC = () => {
                   {s.match_status === 'potentially_relevant' ? t('relevant') : t('needs_docs')}
                 </span>
               </div>
-              <p className="text-xs text-[#4A5D73]">{s.purpose}</p>
+              <p className="text-xs text-[#4A5D73]">{s.code ? t(`scheme_${s.code}_purpose`, s.purpose) : s.purpose}</p>
               {s.missing_documents.length > 0 && (
                 <div className="text-[11px] text-[#EA580C] font-medium">
                   {t('missing_label')}: {s.missing_documents.map(translateDocType).join(', ')}
