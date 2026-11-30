@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, FileSpreadsheet, Sparkles } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, formatINR } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
 
 export const DossierPage: React.FC = () => {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [generating, setGenerating] = useState(false)
 
@@ -25,7 +27,7 @@ export const DossierPage: React.FC = () => {
   }
 
   return (
-    <MobileLayout title="Financial Dossier">
+    <MobileLayout title={t('dossier_title')}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2.5">
           <button

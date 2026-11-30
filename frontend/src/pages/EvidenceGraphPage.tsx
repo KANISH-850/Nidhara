@@ -1,6 +1,7 @@
 import React from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, ShieldCheck, AlertCircle, GitMerge } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, formatINR } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
 
@@ -30,6 +31,7 @@ interface EvidenceData {
 }
 
 export const EvidenceGraphPage: React.FC = () => {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const { data, isLoading } = useQuery({
     queryKey: ['evidence-graph'],
@@ -43,7 +45,7 @@ export const EvidenceGraphPage: React.FC = () => {
   }
 
   return (
-    <MobileLayout title="EvidenceGraph & Income Floor">
+    <MobileLayout title={t('evidence_title')}>
       <div className="space-y-4">
         <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-3xl p-4">
           <div className="flex items-center justify-between">

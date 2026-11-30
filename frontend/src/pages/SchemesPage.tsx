@@ -1,6 +1,7 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Circle, ExternalLink } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
 import { ProgressRing } from '../components/ProgressRing'
@@ -23,6 +24,7 @@ interface SchemeItem {
 }
 
 export const SchemesPage: React.FC = () => {
+  const { t } = useTranslation()
   const { data: readiness } = useQuery({
     queryKey: ['readiness'],
     queryFn: () => apiFetch<ReadinessData>('/api/schemes/readiness'),
@@ -34,7 +36,7 @@ export const SchemesPage: React.FC = () => {
   })
 
   return (
-    <MobileLayout title="Schemes & Credit Journey">
+    <MobileLayout title={t('schemes_title')}>
       <div className="space-y-4">
         {/* Credit Journey */}
         <div className="bg-white rounded-3xl p-4 border border-[#E5E7EB]">

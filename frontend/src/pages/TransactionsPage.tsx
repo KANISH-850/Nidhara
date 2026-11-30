@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2, Search } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, formatINR } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
 
@@ -16,6 +17,7 @@ interface Tx {
 }
 
 export const TransactionsPage: React.FC = () => {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [search, setSearch] = useState('')
   const [showAdd, setShowAdd] = useState(false)
@@ -57,7 +59,7 @@ export const TransactionsPage: React.FC = () => {
   }
 
   return (
-    <MobileLayout title="Bookkeeping">
+    <MobileLayout title={t('bookkeeping_title')}>
       <div className="space-y-4">
         <div className="flex gap-2">
           <div className="flex-1 relative">

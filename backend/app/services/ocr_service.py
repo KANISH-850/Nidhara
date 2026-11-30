@@ -42,10 +42,36 @@ def extract_fields_from_text(text: str, doc_type: str = "receipt") -> dict:
 
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     merchant = lines[0][:100] if lines else None
+    gstin_match = re.search(r"\b\d{2}[A-Z]{5}\d{4}[A-Z]{1}[A-Z\d]{1}Z[A-Z\d]{1}\b", text)
+    tax_match = re.search(r"(?:gst|tax|cgst|sgst|igst)\s*[:\-]?\s*(?:rs\.?|₹)?\s*(\d[\d,]*(?:\.\d{1,2})?)", text, re.IGNORECASE)
+    tax_amount = float(tax_match.group(1).replace(",", "")) if tax_match else None
+
+    line_items = []
+    for ln in lines:
+        # Match patterns like "Cotton Yarn 2 x 500 1000" or "Fabric Roll 1500.00"
+        m = re.match(r"^([A-Za-z][A-Za-z0-9\s\-]{2,40}?)\s+(\d+(?:\.\d+)?)\s*[xX*]\s*(\d[\d,]*(?:\.\d{1,2})?)\s+(\d[\d,]*(?:\.\d{1,2})?)$", ln)
+        if m:
+            line_items.append({
+                "description": m.group(1).strip(),
+                "quantity": float(m.group(2)),
+                "unit_price": float(m.group(3).replace(",", "")),
+                "amount": float(m.group(4).replace(",", "")),
+            })
+
+    warnings = []
+    if amount is None:
+        warnings.append("Total amount could not be detected; please enter manually.")
+    if line_items and amount is not None:
+        li_sum = round(sum(i["amount"] for i in line_items), 2)
+        if abs(li_sum - amount) > 1.0:
+            warnings.append(f"Line items sum (₹{li_sum}) differs from extracted total (₹{amount}).")
 
     return {
         "doc_type": doc_type,
         "amount": amount,
+        "document_total": amount,
+        "tax_amount": tax_amount,
+        "gstin": gstin_match.group(0) if gstin_match else None,
         "invoice_number": inv_match.group(1) if inv_match else None,
         "document_date": date_match.group(1) if date_match else date.today().isoformat(),
         "merchant_name": merchant,
@@ -53,6 +79,8 @@ def extract_fields_from_text(text: str, doc_type: str = "receipt") -> dict:
         "payment_method": "upi" if ("upi" in text.lower() or upi_match) else "cash",
         "tx_type": "income" if doc_type in ("sales_invoice", "upi_record", "bank_statement") else "expense",
         "category": "Product sales" if doc_type in ("sales_invoice", "upi_record", "bank_statement") else "Inventory",
+        "line_items": line_items,
+        "extraction_warnings": warnings,
     }
 
 

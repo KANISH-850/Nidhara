@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Upload, CheckCircle2, AlertTriangle, FileText } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, ApiError, formatINR } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
 
@@ -16,6 +17,7 @@ interface DocItem {
 }
 
 export const DocumentsPage: React.FC = () => {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [docType, setDocType] = useState('receipt')
   const [uploading, setUploading] = useState(false)
@@ -68,10 +70,10 @@ export const DocumentsPage: React.FC = () => {
   }
 
   return (
-    <MobileLayout title="Documents & OCR">
+    <MobileLayout title={t('documents_title')}>
       <div className="space-y-4">
         <div className="bg-white rounded-3xl p-4 border border-[#E5E7EB] space-y-3">
-          <label className="block text-xs font-bold text-[#0F2942]">Document Type</label>
+          <label className="block text-xs font-bold text-[#0F2942]">{t('doc_type')}</label>
           <select
             value={docType}
             onChange={(e) => setDocType(e.target.value)}
@@ -98,13 +100,34 @@ export const DocumentsPage: React.FC = () => {
         {selectedDoc && (
           <div className="bg-white rounded-3xl p-4 border border-[#A7F3D0] space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0F2942]">Review Extracted Evidence</h3>
+              <h3 className="text-sm font-bold text-[#0F2942]">{t('review_extracted')}</h3>
               {selectedDoc.is_duplicate_file && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FFF7ED] text-[#EA580C] font-bold">
                   Duplicate File
                 </span>
               )}
             </div>
+            {/* Structured Summary Card */}
+            <div className="grid grid-cols-2 gap-2 text-[11px] bg-[#FAF8F5] p-3 rounded-2xl border border-[#E5E7EB]">
+              <div><span className="text-[#4A5D73]">Merchant:</span> <span className="font-bold text-[#0F2942]">{selectedDoc.extracted_fields?.merchant_name || '—'}</span></div>
+              <div><span className="text-[#4A5D73]">Invoice #:</span> <span className="font-bold text-[#0F2942]">{selectedDoc.extracted_fields?.invoice_number || '—'}</span></div>
+              <div><span className="text-[#4A5D73]">Date:</span> <span className="font-bold text-[#0F2942]">{selectedDoc.extracted_fields?.document_date || '—'}</span></div>
+              <div><span className="text-[#4A5D73]">GSTIN:</span> <span className="font-bold text-[#0F2942]">{selectedDoc.extracted_fields?.gstin || '—'}</span></div>
+            </div>
+            {Array.isArray(selectedDoc.extracted_fields?.line_items) && selectedDoc.extracted_fields.line_items.length > 0 && (
+              <div className="overflow-x-auto border border-[#E5E7EB] rounded-2xl">
+                <table className="w-full text-[11px] text-left">
+                  <thead className="bg-[#ECFDF5] text-[#15803D]">
+                    <tr><th className="p-2">Item</th><th className="p-2">Qty</th><th className="p-2">Price</th><th className="p-2">Amount</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F3F4F6]">
+                    {selectedDoc.extracted_fields.line_items.map((li: any, idx: number) => (
+                      <tr key={idx}><td className="p-2 font-medium">{li.description}</td><td className="p-2">{li.quantity}</td><td className="p-2">{formatINR(li.unit_price)}</td><td className="p-2 font-bold">{formatINR(li.amount)}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             <div className="text-xs text-[#4A5D73] bg-[#FAF8F5] p-2.5 rounded-xl max-h-24 overflow-y-auto">
               {selectedDoc.extracted_text || 'No embedded text detected. Enter amount manually below.'}
             </div>
@@ -130,13 +153,13 @@ export const DocumentsPage: React.FC = () => {
               disabled={!editAmount}
               className="w-full py-2.5 rounded-xl bg-[#15803D] text-white text-xs font-bold disabled:opacity-50"
             >
-              Confirm & Add to Ledger
+              {t('confirm_add_ledger')}
             </button>
           </div>
         )}
 
         <div className="bg-white rounded-3xl p-4 border border-[#E5E7EB] space-y-2">
-          <h3 className="text-sm font-bold text-[#0F2942]">Uploaded Documents ({docs.length})</h3>
+          <h3 className="text-sm font-bold text-[#0F2942]">{t('uploaded_documents')} ({docs.length})</h3>
           {docs.length === 0 ? (
             <p className="text-xs text-[#4A5D73] py-4 text-center">No documents uploaded yet.</p>
           ) : (

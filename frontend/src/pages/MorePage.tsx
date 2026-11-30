@@ -2,11 +2,13 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, LogOut, Shield, Play, Network, FileSpreadsheet } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../services/api'
 import { useAuthStore } from '../stores/authStore'
 import { MobileLayout } from '../components/MobileLayout'
 
 export const MorePage: React.FC = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const { user, logout } = useAuthStore()
@@ -34,7 +36,7 @@ export const MorePage: React.FC = () => {
   }
 
   return (
-    <MobileLayout title="More & AI Agents">
+    <MobileLayout title={t('more_title')}>
       <div className="space-y-4">
         <div className="bg-white rounded-3xl p-4 border border-[#E5E7EB]">
           <div className="text-sm font-extrabold text-[#0F2942]">{user?.full_name}</div>

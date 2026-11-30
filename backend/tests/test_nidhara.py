@@ -121,3 +121,14 @@ def test_indian_number_expressions_and_correction():
     assert t1["pending_actions"][0]["payload"]["amount"] == 5000.0
     t2 = client.post("/api/voice/turn", json={"session_id": sid, "transcript": "Actually make it 5500", "language": "en"}, cookies=cookies).json()
     assert t2["pending_actions"][0]["payload"]["amount"] == 5500.0
+
+
+def test_structured_ocr_extraction():
+    from app.services.ocr_service import extract_fields_from_text
+    sample = "Sri Murugan Textiles\nGSTIN: 33AABCU9603R1ZM\nInvoice No: INV-2026-09\nCotton Yarn 2 x 500 1000\nTotal: 1000"
+    fields = extract_fields_from_text(sample, "receipt")
+    assert fields["gstin"] == "33AABCU9603R1ZM"
+    assert fields["invoice_number"] == "INV-2026-09"
+    assert fields["document_total"] == 1000.0
+    assert len(fields["line_items"]) == 1
+    assert fields["line_items"][0]["description"] == "Cotton Yarn"

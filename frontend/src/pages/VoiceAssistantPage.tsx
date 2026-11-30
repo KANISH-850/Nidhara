@@ -5,6 +5,7 @@ import { Mic, MicOff, Send, CheckCircle2, AlertCircle, Volume2, VolumeX, X, Chec
 import { Room, RoomEvent, Track } from 'livekit-client'
 import { apiFetch, formatINR } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
+import { useMicrophoneController } from '../hooks/useMicrophoneController'
 
 interface PendingActionItem {
   id: string
@@ -37,7 +38,6 @@ export const VoiceAssistantPage: React.FC = () => {
   const qc = useQueryClient()
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [transcript, setTranscript] = useState('')
-  const [listening, setListening] = useState(false)
   const [loading, setLoading] = useState(false)
   const [muted, setMuted] = useState(false)
   const [messages, setMessages] = useState<ChatMsg[]>([])
@@ -49,6 +49,19 @@ export const VoiceAssistantPage: React.FC = () => {
   const [micMuted, setMicMuted] = useState(false)
   const roomRef = useRef<Room | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+
+  const {
+    userMicEnabled,
+    status: micStatus,
+    enableMic,
+    disableMic,
+    pauseForSpeech,
+    resumeAfterSpeech,
+  } = useMicrophoneController({
+    language: i18n.language,
+    onTranscript: (text) => setTranscript(text),
+    onError: (msg) => setError(msg),
+  })
 
   useEffect(() => {
     apiFetch<{ id: string }>('/api/voice/sessions', {
