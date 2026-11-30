@@ -21,7 +21,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-production}
       SECRET_KEY: ${SECRET_KEY:-}
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}@db:5432/${POSTGRES_DB:-nidhara}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-nidhara}
       UPLOAD_DIR: /data/uploads
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3-flash-preview}
@@ -67,7 +67,7 @@ services:
       dockerfile: Dockerfile.worker
     profiles: ["realtime"]
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}@db:5432/${POSTGRES_DB:-nidhara}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-nidhara}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3-flash-preview}
