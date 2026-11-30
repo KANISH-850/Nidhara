@@ -20,6 +20,7 @@ export function useMicrophoneController({
   const recognitionRef = useRef<any>(null)
   const restartTimerRef = useRef<number | null>(null)
   const permissionDeniedRef = useRef(false)
+  const lastFinalIndexRef = useRef(-1)
 
   const clearRestartTimer = () => {
     if (restartTimerRef.current !== null) {
@@ -50,6 +51,7 @@ export function useMicrophoneController({
     rec.continuous = true
     rec.interimResults = true
     rec.lang = language === 'ta' ? 'ta-IN' : language === 'hi' ? 'hi-IN' : 'en-IN'
+    lastFinalIndexRef.current = -1
 
     rec.onstart = () => {
       setStatus('listening')
@@ -58,10 +60,11 @@ export function useMicrophoneController({
     rec.onresult = (event: any) => {
       let finalChunk = ''
       let interimChunk = ''
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let i = Math.max(event.resultIndex, lastFinalIndexRef.current + 1); i < event.results.length; i++) {
         const res = event.results[i]
         if (res.isFinal) {
-          finalChunk += res[0].transcript
+          finalChunk += res[0].transcript + ' '
+          lastFinalIndexRef.current = i
         } else {
           interimChunk += res[0].transcript
         }

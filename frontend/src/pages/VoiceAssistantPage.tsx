@@ -49,7 +49,7 @@ export const VoiceAssistantPage: React.FC = () => {
   const [liveStatus, setLiveStatus] = useState<'disconnected' | 'connecting' | 'connected'>('disconnected')
   const [micMuted, setMicMuted] = useState(false)
   const roomRef = useRef<Room | null>(null)
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const autoSubmitTimerRef = useRef<number | null>(null)
 
   const {
     userMicEnabled,
@@ -70,6 +70,24 @@ export const VoiceAssistantPage: React.FC = () => {
     },
     onError: (msg) => setError(msg),
   })
+
+  // Hands-free auto-submit after 1.8s natural pause when mic is enabled
+  useEffect(() => {
+    if (autoSubmitTimerRef.current !== null) {
+      window.clearTimeout(autoSubmitTimerRef.current)
+      autoSubmitTimerRef.current = null
+    }
+    if (userMicEnabled && transcript.trim() && !loading && sessionId) {
+      autoSubmitTimerRef.current = window.setTimeout(() => {
+        handleSendTurn()
+      }, 1800)
+    }
+    return () => {
+      if (autoSubmitTimerRef.current !== null) {
+        window.clearTimeout(autoSubmitTimerRef.current)
+      }
+    }
+  }, [transcript, userMicEnabled, loading, sessionId])
 
   useEffect(() => {
     apiFetch<{ id: string }>('/api/voice/sessions', {
