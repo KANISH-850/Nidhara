@@ -38,6 +38,7 @@ export const VoiceAssistantPage: React.FC = () => {
   const qc = useQueryClient()
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [transcript, setTranscript] = useState('')
+  const [interimText, setInterimText] = useState('')
   const [loading, setLoading] = useState(false)
   const [muted, setMuted] = useState(false)
   const [messages, setMessages] = useState<ChatMsg[]>([])
@@ -59,7 +60,14 @@ export const VoiceAssistantPage: React.FC = () => {
     resumeAfterSpeech,
   } = useMicrophoneController({
     language: i18n.language,
-    onTranscript: (text) => setTranscript(text),
+    onTranscript: (text, isFinal) => {
+      if (isFinal) {
+        setTranscript((prev) => (prev ? `${prev} ${text}` : text))
+        setInterimText('')
+      } else {
+        setInterimText(text)
+      }
+    },
     onError: (msg) => setError(msg),
   })
 
@@ -329,6 +337,11 @@ export const VoiceAssistantPage: React.FC = () => {
         )}
 
         <form onSubmit={handleSendTurn} className="bg-white rounded-3xl p-4 border border-[#E5E7EB] space-y-3">
+          {interimText && (
+            <div className="text-[11px] italic text-[#15803D] px-1">
+              {t('voice_listening')} {interimText}
+            </div>
+          )}
           <textarea
             rows={2}
             value={transcript}

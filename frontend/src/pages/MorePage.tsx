@@ -40,7 +40,9 @@ export const MorePage: React.FC = () => {
       <div className="space-y-4">
         <div className="bg-white rounded-3xl p-4 border border-[#E5E7EB]">
           <div className="text-sm font-extrabold text-[#0F2942]">{user?.full_name}</div>
-          <div className="text-xs text-[#4A5D73]">{user?.email} • {user?.role}</div>
+          <div className="text-xs text-[#4A5D73]">
+            {user?.email} • {user?.role ? t(`role_${user.role}`, user.role) : ''}
+          </div>
         </div>
 
         {/* 4-Agent Orchestration */}
@@ -48,7 +50,7 @@ export const MorePage: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Bot className="w-5 h-5 text-[#15803D]" />
-              <h3 className="text-sm font-bold text-[#0F2942]">4-Agent AI Pipeline</h3>
+              <h3 className="text-sm font-bold text-[#0F2942]">{t('ai_pipeline')}</h3>
             </div>
             <button
               onClick={handleOrchestrate}
@@ -56,7 +58,7 @@ export const MorePage: React.FC = () => {
               className="px-3 py-1.5 rounded-xl bg-[#15803D] text-white text-xs font-bold flex items-center gap-1"
             >
               <Play className="w-3.5 h-3.5" />
-              <span>{runningAgents ? 'Running...' : 'Run All'}</span>
+              <span>{runningAgents ? t('running') : t('run_all')}</span>
             </button>
           </div>
           {agentRuns.slice(0, 4).map((r) => (
@@ -73,7 +75,7 @@ export const MorePage: React.FC = () => {
             className="w-full p-3.5 rounded-2xl bg-white border border-[#E5E7EB] flex items-center gap-3 text-xs font-bold text-[#0F2942]"
           >
             <Network className="w-4 h-4 text-[#15803D]" />
-            <span>EvidenceGraph & Income Floor</span>
+            <span>{t('evidence_link')}</span>
           </button>
 
           <button
@@ -81,7 +83,7 @@ export const MorePage: React.FC = () => {
             className="w-full p-3.5 rounded-2xl bg-white border border-[#E5E7EB] flex items-center gap-3 text-xs font-bold text-[#0F2942]"
           >
             <FileSpreadsheet className="w-4 h-4 text-[#15803D]" />
-            <span>Financial Dossier & Exports</span>
+            <span>{t('dossier_link')}</span>
           </button>
 
           {(user?.role === 'ADMIN' || user?.role === 'REVIEWER') && (
@@ -90,7 +92,7 @@ export const MorePage: React.FC = () => {
               className="w-full p-3.5 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center gap-3 text-xs font-bold text-[#EA580C]"
             >
               <Shield className="w-4 h-4" />
-              <span>Admin & Reviewer Portal</span>
+              <span>{t('admin_link')}</span>
             </button>
           )}
 
@@ -99,7 +101,7 @@ export const MorePage: React.FC = () => {
             className="w-full p-3.5 rounded-2xl bg-white border border-red-200 flex items-center gap-3 text-xs font-bold text-red-600"
           >
             <LogOut className="w-4 h-4" />
-            <span>Log Out</span>
+            <span>{t('logout')}</span>
           </button>
         </div>
       </div>

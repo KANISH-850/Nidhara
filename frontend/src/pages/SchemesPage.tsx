@@ -14,6 +14,7 @@ interface ReadinessData {
 
 interface SchemeItem {
   id: string
+  code?: string
   name: string
   administering_org: string
   scheme_type: string
@@ -35,6 +36,8 @@ export const SchemesPage: React.FC = () => {
     queryFn: () => apiFetch<SchemeItem[]>('/api/schemes'),
   })
 
+  const translateDocType = (doc: string) => t(`doc_${doc}`, doc)
+
   return (
     <MobileLayout title={t('schemes_title')}>
       <div className="space-y-4">
@@ -42,8 +45,8 @@ export const SchemesPage: React.FC = () => {
         <div className="bg-white rounded-3xl p-4 border border-[#E5E7EB]">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h2 className="text-sm font-bold text-[#0F2942]">Credit Readiness Journey</h2>
-              <p className="text-[11px] text-[#4A5D73] max-w-[210px]">{readiness?.note}</p>
+              <h2 className="text-sm font-bold text-[#0F2942]">{t('credit_journey')}</h2>
+              <p className="text-[11px] text-[#4A5D73] max-w-[210px]">{t('readiness_note')}</p>
             </div>
             <ProgressRing percent={readiness?.readiness_score ?? 0} size={74} />
           </div>
@@ -57,7 +60,7 @@ export const SchemesPage: React.FC = () => {
                   <Circle className="w-5 h-5 text-[#D1D5DB] shrink-0" />
                 )}
                 <span className={`text-xs font-semibold ${st.completed ? 'text-[#0F2942]' : 'text-[#4A5D73]'}`}>
-                  {st.stage}. {st.title}
+                  {st.stage}. {t(`stage_${st.stage}`, st.title)}
                 </span>
               </div>
             ))}
@@ -66,7 +69,7 @@ export const SchemesPage: React.FC = () => {
 
         {/* Schemes Directory */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-[#0F2942]">Matched Government Schemes</h3>
+          <h3 className="text-sm font-bold text-[#0F2942]">{t('matched_schemes')}</h3>
           {schemes.map((s) => (
             <div key={s.id} className="bg-white rounded-3xl p-4 border border-[#E5E7EB] space-y-2">
               <div className="flex items-start justify-between gap-2">
@@ -81,13 +84,13 @@ export const SchemesPage: React.FC = () => {
                       : 'bg-[#FFF7ED] text-[#EA580C]'
                   }`}
                 >
-                  {s.match_status === 'potentially_relevant' ? 'Relevant' : 'Needs Docs'}
+                  {s.match_status === 'potentially_relevant' ? t('relevant') : t('needs_docs')}
                 </span>
               </div>
               <p className="text-xs text-[#4A5D73]">{s.purpose}</p>
               {s.missing_documents.length > 0 && (
                 <div className="text-[11px] text-[#EA580C] font-medium">
-                  Missing: {s.missing_documents.join(', ')}
+                  {t('missing_label')}: {s.missing_documents.map(translateDocType).join(', ')}
                 </div>
               )}
               <a
@@ -96,7 +99,7 @@ export const SchemesPage: React.FC = () => {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-bold text-[#15803D]"
               >
-                <span>Official Portal</span>
+                <span>{t('official_portal')}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
