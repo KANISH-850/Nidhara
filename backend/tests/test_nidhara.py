@@ -1,11 +1,33 @@
 from datetime import date, timedelta
 from decimal import Decimal
+import pytest
 from fastapi.testclient import TestClient
 
+from app.core.database import Base, engine
 from app.main import app
+from app.models.entities import Business, Transaction, User
 from app.services.voice_service import parse_voice_utterance
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolate_demo_transactions():
+    """Ensure demo fixture tests start clean without touching non-demo user data."""
+    from app.core.database import SessionLocal
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.email == "demo.textiles@nidhara.local").first()
+        if user:
+            biz = db.query(Business).filter(Business.owner_id == user.id).first()
+            if biz:
+                db.query(Transaction).filter(Transaction.business_id == biz.id).delete()
+                db.delete(biz)
+            db.delete(user)
+            db.commit()
+    finally:
+        db.close()
+    yield
 
 
 def test_health_and_version():

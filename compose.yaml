@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-nidhara}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nidhara_secret_pw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-nidhara}
     volumes:
       - nidhara_pgdata:/var/lib/postgresql/data
@@ -20,8 +20,8 @@ services:
       dockerfile: Dockerfile
     environment:
       APP_ENV: ${APP_ENV:-production}
-      SECRET_KEY: ${SECRET_KEY:-nidhara-dev-secret-change-in-prod}
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:-nidhara_secret_pw}@db:5432/${POSTGRES_DB:-nidhara}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-nidhara}
       UPLOAD_DIR: /data/uploads
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3-flash-preview}
@@ -67,7 +67,7 @@ services:
       dockerfile: Dockerfile.worker
     profiles: ["realtime"]
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:-nidhara_secret_pw}@db:5432/${POSTGRES_DB:-nidhara}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nidhara}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-nidhara}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3-flash-preview}

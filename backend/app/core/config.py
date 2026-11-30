@@ -1,4 +1,5 @@
 import os
+import secrets
 from functools import lru_cache
 from pydantic_settings import BaseSettings
 
@@ -7,11 +8,8 @@ class Settings(BaseSettings):
     app_name: str = "NIDHARA"
     app_env: str = os.getenv("APP_ENV", "production")
     app_version: str = os.getenv("APP_VERSION", "1.0.0")
-    secret_key: str = os.getenv("SECRET_KEY", "nidhara-dev-secret-change-in-prod")
-    database_url: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg://nidhara:nidhara_secret_pw@db:5432/nidhara",
-    )
+    secret_key: str = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)
+    database_url: str = os.getenv("DATABASE_URL", "")
     upload_dir: str = os.getenv("UPLOAD_DIR", "/data/uploads")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")

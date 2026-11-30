@@ -21,11 +21,23 @@ fi
 # Start PostgreSQL
 su - postgres -c "/usr/lib/postgresql/*/bin/pg_ctl -D ${PG_DATA} -l ${PG_DATA}/postgres.log -o '-k /var/run/postgresql' start"
 
+# Generate or reuse runtime PostgreSQL password (never hardcoded)
+PG_PASS_FILE="${DATA_DIR}/.pg_pass"
+if [ -n "${POSTGRES_PASSWORD:-}" ]; then
+    PG_PASS="${POSTGRES_PASSWORD}"
+elif [ -f "${PG_PASS_FILE}" ]; then
+    PG_PASS="$(cat "${PG_PASS_FILE}")"
+else
+    PG_PASS="$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 24)"
+    echo -n "${PG_PASS}" > "${PG_PASS_FILE}"
+    chmod 600 "${PG_PASS_FILE}"
+fi
+
 # Create user & database if not exists
-su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='nidhara'\" | grep -q 1 || psql -c \"CREATE USER nidhara WITH PASSWORD 'nidhara_local_pw';\""
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='nidhara'\" | grep -q 1 || psql -c \"CREATE USER nidhara WITH PASSWORD '${PG_PASS}';\""
 su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='nidhara'\" | grep -q 1 || psql -c \"CREATE DATABASE nidhara OWNER nidhara;\""
 
-export DATABASE_URL="${DATABASE_URL:-postgresql+psycopg://nidhara:nidhara_local_pw@127.0.0.1:5432/nidhara}"
+export DATABASE_URL="${DATABASE_URL:-postgresql+psycopg://nidhara:${PG_PASS}@127.0.0.1:5432/nidhara}"
 export UPLOAD_DIR="${UPLOAD_DIR}"
 export SECRET_KEY="${SECRET_KEY:-$(head -c 32 /dev/urandom | base64)}"
 
