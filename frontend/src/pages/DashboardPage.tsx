@@ -7,6 +7,7 @@ import { apiFetch, formatINR } from '../services/api'
 import { useAuthStore } from '../stores/authStore'
 import { MobileLayout } from '../components/MobileLayout'
 import { ProgressRing } from '../components/ProgressRing'
+import { tCategory, tEvidenceStatus, tPayment } from '../utils/localization'
 
 interface DashboardData {
   business: { id: string; name: string; category: string; location: string; is_demo: boolean }
@@ -55,7 +56,7 @@ export const DashboardPage: React.FC = () => {
       <div className="space-y-4">
         {dash?.business.is_demo && (
           <div className="px-3.5 py-2 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] text-[11px] font-semibold text-[#EA580C]">
-            Synthetic Judge Demo Mode Active — All figures are live-calculated from stored demo records.
+            {t('demo_banner')}
           </div>
         )}
 
@@ -75,7 +76,7 @@ export const DashboardPage: React.FC = () => {
               onClick={() => navigate('/schemes')}
               className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#15803D]"
             >
-              <span>View Credit Journey</span>
+              <span>{t('view_credit_journey')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -151,7 +152,7 @@ export const DashboardPage: React.FC = () => {
                   {formatINR(evidence?.evidence_supported_revenue)}
                 </div>
                 <div className="text-[11px] text-[#4A5D73]">
-                  Deduplicated & corroborated • Net Cash Flow: {formatINR(dash?.summary.recorded_net_cash_flow)}
+                  {t('dedup_corroborated')} • {t('net_cash_flow')}: {formatINR(dash?.summary.recorded_net_cash_flow)}
                 </div>
               </div>
               <Network className="w-6 h-6 text-[#15803D]" />
@@ -165,14 +166,14 @@ export const DashboardPage: React.FC = () => {
             onClick={() => navigate('/transactions')}
             className="bg-white border border-[#E5E7EB] rounded-2xl p-3 text-left flex items-center justify-between"
           >
-            <span className="text-xs font-bold text-[#0F2942]">Bookkeeping ({dash?.summary.transaction_count ?? 0})</span>
+            <span className="text-xs font-bold text-[#0F2942]">{t('bookkeeping_count')} ({dash?.summary.transaction_count ?? 0})</span>
             <ArrowRight className="w-4 h-4 text-[#4A5D73]" />
           </button>
           <button
             onClick={() => navigate('/dossier')}
             className="bg-white border border-[#E5E7EB] rounded-2xl p-3 text-left flex items-center justify-between"
           >
-            <span className="text-xs font-bold text-[#0F2942]">Dossier & PDF</span>
+            <span className="text-xs font-bold text-[#0F2942]">{t('dossier_pdf')}</span>
             <FileSpreadsheet className="w-4 h-4 text-[#15803D]" />
           </button>
         </div>
@@ -182,21 +183,21 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-[#0F2942]">{t('recent_activity')}</h3>
             <button onClick={() => navigate('/transactions')} className="text-xs font-semibold text-[#15803D]">
-              See all
+              {t('see_all')}
             </button>
           </div>
           {dash?.recent_transactions.length === 0 ? (
             <p className="text-xs text-[#4A5D73] py-4 text-center">
-              No transactions yet. Tap Talk or Scan to record your first entry.
+              {t('no_transactions')}
             </p>
           ) : (
             <div className="divide-y divide-[#F3F4F6]">
               {dash?.recent_transactions.map((tx) => (
                 <div key={tx.id} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#0F2942] truncate">{tx.category}</div>
+                    <div className="text-xs font-bold text-[#0F2942] truncate">{tCategory(t, tx.category)}</div>
                     <div className="text-[11px] text-[#4A5D73] truncate">
-                      {tx.tx_date} • {tx.payment_method.toUpperCase()} • {tx.evidence_status}
+                      {tx.tx_date} • {tPayment(t, tx.payment_method)} • {tEvidenceStatus(t, tx.evidence_status)}
                     </div>
                   </div>
                   <div

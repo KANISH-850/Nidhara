@@ -4,6 +4,7 @@ import { Plus, Trash2, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { apiFetch, formatINR } from '../services/api'
 import { MobileLayout } from '../components/MobileLayout'
+import { tCategory, tEvidenceStatus, tPayment } from '../utils/localization'
 
 interface Tx {
   id: string
@@ -150,9 +151,9 @@ export const TransactionsPage: React.FC = () => {
             txs.map((tx) => (
               <div key={tx.id} className="py-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0F2942]">{tx.category}</div>
+                  <div className="text-xs font-bold text-[#0F2942]">{tCategory(t, tx.category)}</div>
                   <div className="text-[11px] text-[#4A5D73] truncate">
-                    {tx.tx_date} • {tx.payment_method.toUpperCase()} • {tx.description || tx.evidence_status}
+                    {tx.tx_date} • {tPayment(t, tx.payment_method)} • {tx.description || tEvidenceStatus(t, tx.evidence_status)}
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
