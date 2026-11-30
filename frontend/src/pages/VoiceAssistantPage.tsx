@@ -93,66 +93,8 @@ export const VoiceAssistantPage: React.FC = () => {
     }
   }
 
-  const startListening = async () => {
-    const SpeechRecognition =
-      (window as unknown as { SpeechRecognition?: any; webkitSpeechRecognition?: any }).SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition?: any }).webkitSpeechRecognition
-
-    if (SpeechRecognition) {
-      setError('')
-      const recognition = new SpeechRecognition()
-      recognition.lang = i18n.language === 'ta' ? 'ta-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-IN'
-      recognition.interimResults = false
-      recognition.onstart = () => setListening(true)
-      recognition.onend = () => setListening(false)
-      recognition.onerror = () => {
-        setListening(false)
-        setError('Microphone permission denied or unavailable. Use the text box below.')
-      }
-      recognition.onresult = (event: any) => {
-        setTranscript(event.results[0][0].transcript)
-      }
-      recognition.start()
-      return
-    }
-
-    // Fallback to MediaRecorder -> /api/voice/transcribe
-    if (navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-        const recorder = new MediaRecorder(stream)
-        const chunks: BlobPart[] = []
-        recorder.ondataavailable = (e) => chunks.push(e.data)
-        recorder.onstop = async () => {
-          stream.getTracks().forEach((tr) => tr.stop())
-          const blob = new Blob(chunks, { type: 'audio/webm' })
-          const form = new FormData()
-          form.append('file', blob, 'recording.webm')
-          form.append('language', i18n.language)
-          try {
-            const stt = await apiFetch<{ transcript: string }>('/api/voice/transcribe', { method: 'POST', body: form })
-            setTranscript(stt.transcript)
-          } catch {
-            setError('Server STT not configured. Please type your transaction below.')
-          }
-        }
-        mediaRecorderRef.current = recorder
-        recorder.start()
-        setListening(true)
-      } catch {
-        setError('Microphone permission denied. Please type below.')
-      }
-    } else {
-      setError('Speech recognition unavailable. Please type your transaction below.')
-    }
-  }
-
-  const stopListening = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
-      mediaRecorderRef.current.stop()
-      setListening(false)
-    }
-  }
+  const startListening = async () => enableMic()
+  const stopListening = () => disableMic()
 
   const handleSendTurn = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
@@ -308,15 +250,19 @@ export const VoiceAssistantPage: React.FC = () => {
 
           <p className="text-xs font-semibold text-[#15803D] mb-4">{t('voice_prompt')}</p>
           <button
-            onClick={listening ? stopListening : startListening}
-            className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center text-white shadow-lg transition ${listening ? 'bg-[#EA580C] animate-pulse' : 'bg-[#15803D] active:scale-95'
+            onClick={userMicEnabled ? disableMic : enableMic}
+            className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center text-white shadow-lg transition ${micStatus === 'listening' ? 'bg-[#EA580C] animate-pulse' : userMicEnabled ? 'bg-[#15803D]' : 'bg-[#0F2942] active:scale-95'
               }`}
             aria-label="Toggle voice recording"
           >
-            {listening ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
+            {userMicEnabled ? <Mic className="w-8 h-8" /> : <MicOff className="w-8 h-8" />}
           </button>
           <p className="text-xs font-bold text-[#0F2942] mt-3">
-            {listening ? t('voice_listening') : 'Tap Mic or Type Below'}
+            {micStatus === 'listening'
+              ? t('voice_listening')
+              : micStatus === 'paused_speaking'
+              ? t('voice_speaking_paused', 'Paused while speaking...')
+              : t('voice_tap_to_start', 'Tap Mic to Start Listening')}
           </p>
         </div>
         )}
