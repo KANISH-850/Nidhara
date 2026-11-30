@@ -6,15 +6,29 @@ NIDHARA is a mobile-first React Progressive Web Application (PWA) and FastAPI/Po
 
 ---
 
-## One-Command Docker Startup (Zero Secrets Required)
+## Quick Start — For Judges
 
-No `.env` file or paid API keys are required to run NIDHARA:
+Prerequisites: Docker Desktop or Docker Engine with Docker Compose.
 
-```bash
-docker compose up --build
-```
+Clone the repository:
 
-Open **http://localhost:8080** in your browser.
+`git clone https://github.com/KANISH-850/Nidhara.git`
+
+Navigate to the project:
+
+`cd Nidhara`
+
+Start the complete application:
+
+`docker compose up --build`
+
+Once the services are running, open:
+
+**http://localhost:8080**
+
+Click **Try Judge Demo Mode** to explore NIDHARA.
+
+No API keys or .env file are required for the default demonstration. Cloud-powered AI and real-time voice features require optional provider credentials.
 
 ### Judge Demonstration Mode
 1. Open **http://localhost:8080**.
