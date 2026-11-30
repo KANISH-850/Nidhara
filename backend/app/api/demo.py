@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import _set_cookie, _user_response
 from app.core.database import get_db
 from app.core.security import create_session_token, hash_password
-from app.models.entities import Business, ConsentRecord, Transaction, User
+from app.models.entities import AgentRun, Business, ConsentRecord, Document, Transaction, User
 from app.services.evidence_engine import rebuild_evidence_graph_and_income_floor
 
 router = APIRouter(prefix="/api/demo", tags=["Judge Demonstration Mode"])
@@ -99,6 +99,60 @@ def start_demo_mode(response: Response, db: Session = Depends(get_db)):
             ),
         ]
         db.add_all(demo_txs)
+
+        # Seed synthetic Documents for Documents & OCR tab
+        demo_docs = [
+            Document(
+                business_id=biz.id,
+                filename="wholesale_saree_invoice_demo.pdf",
+                stored_path="/data/uploads/demo_invoice.pdf",
+                mime_type="application/pdf",
+                file_size=24576,
+                sha256_checksum="demo_sha256_invoice_5000",
+                doc_type="sales_invoice",
+                status="confirmed",
+                extracted_text="Sri Murugan Textiles\nGSTIN: 33AABCU9603R1ZM\nInvoice No: INV-DEMO-101\nSilk Saree Lot 5 x 1000 5000\nTotal: 5000",
+                extracted_fields={
+                    "doc_type": "sales_invoice",
+                    "amount": 5000.0,
+                    "document_total": 5000.0,
+                    "gstin": "33AABCU9603R1ZM",
+                    "invoice_number": "INV-DEMO-101",
+                    "merchant_name": "Sri Murugan Textiles",
+                    "line_items": [{"description": "Silk Saree Lot", "quantity": 5, "unit_price": 1000.0, "amount": 5000.0}],
+                },
+            ),
+            Document(
+                business_id=biz.id,
+                filename="cotton_yarn_receipt_demo.jpg",
+                stored_path="/data/uploads/demo_receipt.jpg",
+                mime_type="image/jpeg",
+                file_size=18432,
+                sha256_checksum="demo_sha256_receipt_1000",
+                doc_type="receipt",
+                status="confirmed",
+                extracted_text="Tiruppur Yarn Suppliers\nBill No: R-402\nCotton Yarn 2 x 500 1000\nTotal: 1000",
+                extracted_fields={
+                    "doc_type": "receipt",
+                    "amount": 1000.0,
+                    "document_total": 1000.0,
+                    "invoice_number": "R-402",
+                    "merchant_name": "Tiruppur Yarn Suppliers",
+                    "line_items": [{"description": "Cotton Yarn", "quantity": 2, "unit_price": 500.0, "amount": 1000.0}],
+                },
+            ),
+        ]
+        db.add_all(demo_docs)
+
+        # Seed 4-Agent AI Pipeline runs for More tab
+        demo_runs = [
+            AgentRun(business_id=biz.id, agent_name="Intake Agent", stage="INTAKE", status="completed", summary="Verified profile for Sri Murugan Textiles with 2 active consents.", events_log=[]),
+            AgentRun(business_id=biz.id, agent_name="Evidence Agent", stage="EXTRACTION", status="completed", summary="Inspected 2 uploaded documents; 2 confirmed.", events_log=[]),
+            AgentRun(business_id=biz.id, agent_name="Verification Agent", stage="VERIFICATION", status="completed", summary="Reconciled 2 economic events; Income Floor: ₹7,000.", events_log=[]),
+            AgentRun(business_id=biz.id, agent_name="Case Agent", stage="READINESS", status="completed", summary="Matched 4 government schemes and computed readiness.", events_log=[]),
+        ]
+        db.add_all(demo_runs)
+
         db.commit()
         rebuild_evidence_graph_and_income_floor(db, biz.id)
 
