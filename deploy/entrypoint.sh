@@ -28,7 +28,7 @@ if [ -n "${POSTGRES_PASSWORD:-}" ]; then
 elif [ -f "${PG_PASS_FILE}" ]; then
     PG_PASS="$(cat "${PG_PASS_FILE}")"
 else
-    PG_PASS="$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 24)"
+    PG_PASS="$(python3 -c 'import secrets; print(secrets.token_hex(12))')"
     echo -n "${PG_PASS}" > "${PG_PASS_FILE}"
     chmod 600 "${PG_PASS_FILE}"
 fi
